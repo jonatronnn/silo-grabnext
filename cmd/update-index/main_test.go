@@ -69,6 +69,9 @@ func TestGenerateRejectsIncompleteRelease(t *testing.T) {
 
 func TestPublishedIndexIsSiloCompatible(t *testing.T) {
 	data, err := os.ReadFile("../../index.json")
+	if os.IsNotExist(err) {
+		t.Skip("index.json is published by the first tagged release")
+	}
 	if err != nil {
 		t.Fatal(err)
 	}
