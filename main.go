@@ -3,8 +3,8 @@ package main
 import (
 	_ "embed"
 
-	"github.com/jonatronnn/silo-plugin-grabnext/grabnext"
 	"github.com/Silo-Server/silo-plugin-sdk/pkg/pluginsdk/runtime"
+	"github.com/jonatronnn/silo-plugin-grabnext/grabnext"
 )
 
 var version string
