@@ -13,6 +13,7 @@ import (
 	"time"
 
 	pluginv1 "github.com/Silo-Server/silo-plugin-sdk/pkg/pluginproto/silo/plugin/v1"
+	"github.com/Silo-Server/silo-plugin-sdk/pkg/pluginsdk/events"
 	"github.com/Silo-Server/silo-plugin-sdk/pkg/pluginsdk/runtime"
 	"github.com/Silo-Server/silo-plugin-sdk/pkg/pluginsdk/runtimehost"
 )
@@ -20,6 +21,7 @@ import (
 type Server struct {
 	pluginv1.UnimplementedEventConsumerServer
 	pluginv1.UnimplementedHttpRoutesServer
+	pluginv1.UnimplementedConfigurationChecksServer
 	mu          sync.Mutex
 	gate        chan struct{}
 	config      Config
@@ -43,7 +45,7 @@ func NewServer(client *http.Client) *Server {
 	}
 }
 
-func (s *Server) Configure(ctx context.Context, entries []*pluginv1.ConfigEntry) error {
+func configFromEntries(entries []*pluginv1.ConfigEntry) (Config, error) {
 	cfg := defaultConfig()
 	for _, entry := range entries {
 		if entry.GetKey() != ConfigKey {
@@ -51,12 +53,20 @@ func (s *Server) Configure(ctx context.Context, entries []*pluginv1.ConfigEntry)
 		}
 		data, err := json.Marshal(entry.GetValue().AsMap())
 		if err != nil {
-			return errors.New("cannot decode GrabNext settings")
+			return cfg, errors.New("cannot decode GrabNext settings")
 		}
 		cfg, err = DecodeConfig(data)
 		if err != nil {
-			return errors.New("cannot decode GrabNext settings; check field names and types")
+			return cfg, errors.New("cannot decode GrabNext settings; check field names and types")
 		}
+	}
+	return cfg, nil
+}
+
+func (s *Server) Configure(ctx context.Context, entries []*pluginv1.ConfigEntry) error {
+	cfg, err := configFromEntries(entries)
+	if err != nil {
+		return err
 	}
 	select {
 	case s.gate <- struct{}{}:
@@ -91,7 +101,20 @@ func (s *Server) runtimeConfig(ctx context.Context, cfg Config) (Config, error) 
 }
 
 func (s *Server) HandleEvent(ctx context.Context, req *pluginv1.HandleEventRequest) (*pluginv1.HandleEventResponse, error) {
-	if req.GetEventName() != "playback_sessions_changed" && req.GetEventName() != "sessions.replaced" {
+	var stopped *Session
+	switch req.GetEventName() {
+	case events.SessionStarted, events.SessionPaused, events.SessionResumed, legacySessionsChanged, legacySessionsReplaced:
+	case events.SessionStopped:
+		var event events.SessionEvent
+		if err := events.Decode(req.GetPayload(), &event); err != nil {
+			return &pluginv1.HandleEventResponse{}, nil // malformed: ignore, don't retry
+		}
+		session, ok := sessionFromHistory(event.History)
+		if !ok {
+			return &pluginv1.HandleEventResponse{}, nil
+		}
+		stopped = &session
+	default:
 		return &pluginv1.HandleEventResponse{}, nil
 	}
 	select {
@@ -104,15 +127,24 @@ func (s *Server) HandleEvent(ctx context.Context, req *pluginv1.HandleEventReque
 	if !cfg.Enabled {
 		return &pluginv1.HandleEventResponse{}, nil
 	}
-	cfg, err := s.runtimeConfig(ctx, cfg)
-	if err != nil {
-		s.record(nil, err)
-		return nil, err
-	}
-	sessions, err := Sessions(ctx, s.processor.Client, cfg)
-	if err != nil {
-		s.record(nil, err)
-		return nil, err
+	var sessions []Session
+	if stopped != nil {
+		// A stopped event carries the finished episode, so Silo needn't be polled.
+		if err := cfg.Validate(); err != nil {
+			s.record(nil, err)
+			return nil, err
+		}
+		sessions = []Session{*stopped}
+	} else {
+		var err error
+		if cfg, err = s.runtimeConfig(ctx, cfg); err != nil {
+			s.record(nil, err)
+			return nil, err
+		}
+		if sessions, err = Sessions(ctx, s.processor.Client, cfg); err != nil {
+			s.record(nil, err)
+			return nil, err
+		}
 	}
 	var results []Result
 	var failures []error
@@ -123,7 +155,7 @@ func (s *Server) HandleEvent(ctx context.Context, req *pluginv1.HandleEventReque
 			failures = append(failures, err)
 		}
 	}
-	err = errors.Join(failures...)
+	err := errors.Join(failures...)
 	s.record(results, err)
 	if err != nil {
 		return nil, err
@@ -155,7 +187,29 @@ type CheckResult struct {
 }
 
 func (s *Server) Checks(ctx context.Context) []CheckResult {
-	cfg := s.snapshot()
+	return s.checksFor(ctx, s.snapshot())
+}
+
+// TestConfiguration answers Silo's Check Connection button on the settings
+// page. It checks the staged, unsaved settings and changes nothing.
+func (s *Server) TestConfiguration(ctx context.Context, req *pluginv1.TestConfigurationRequest) (*pluginv1.TestConfigurationResponse, error) {
+	cfg, err := configFromEntries(req.GetConfig())
+	if err != nil {
+		return &pluginv1.TestConfigurationResponse{Message: err.Error()}, nil
+	}
+	var failed []string
+	for _, check := range s.checksFor(ctx, cfg) {
+		if !check.OK {
+			failed = append(failed, check.Service+": "+check.Message)
+		}
+	}
+	if len(failed) > 0 {
+		return &pluginv1.TestConfigurationResponse{Message: strings.Join(failed, "; ")}, nil
+	}
+	return &pluginv1.TestConfigurationResponse{Ok: true}, nil
+}
+
+func (s *Server) checksFor(ctx context.Context, cfg Config) []CheckResult {
 	cfg, err := s.runtimeConfig(ctx, cfg)
 	if err != nil {
 		return []CheckResult{{Service: "Configuration", Message: err.Error()}}

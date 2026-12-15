@@ -1,6 +1,17 @@
 package grabnext
 
-import "math"
+import (
+	"math"
+
+	"github.com/Silo-Server/silo-plugin-sdk/pkg/pluginsdk/events"
+)
+
+// Event names that Silo hosts sent before the SDK's event catalog. Current
+// hosts send session.* instead; older ones still need these.
+const (
+	legacySessionsChanged  = "playback_sessions_changed"
+	legacySessionsReplaced = "sessions.replaced"
+)
 
 // Session follows Silo's native /api/v2/admin/sessions response. Identity
 // filters can name either an account or a household profile.
@@ -29,4 +40,31 @@ func (s Session) reachedProgress(percent int) bool {
 		return false
 	}
 	return s.PositionSeconds/float64(*s.FileDuration)*100 >= float64(percent)
+}
+
+// sessionFromHistory turns a session.stopped history entry into a Session at
+// its final position. A completed entry counts as fully watched; otherwise
+// progress is the time watched over the episode's duration.
+func sessionFromHistory(h *events.PlaybackHistoryEntry) (Session, bool) {
+	if h == nil {
+		return Session{}, false
+	}
+	session := Session{
+		SessionID: h.SessionID, MediaType: h.MediaType, SeriesName: h.SeriesTitle,
+		SeasonNumber: h.SeasonNumber, EpisodeNumber: h.EpisodeNumber,
+		UserID: h.UserID, Username: h.Username, ProfileID: h.ProfileID, ProfileName: h.ProfileName,
+		PositionSeconds: h.WatchedSeconds,
+	}
+	if h.DurationSeconds != nil && *h.DurationSeconds > 0 && !math.IsInf(*h.DurationSeconds, 0) {
+		duration := max(1, int(math.Round(*h.DurationSeconds)))
+		session.FileDuration = &duration
+	}
+	if h.Completed {
+		if session.FileDuration == nil {
+			one := 1
+			session.FileDuration = &one
+		}
+		session.PositionSeconds = float64(*session.FileDuration)
+	}
+	return session, true
 }
