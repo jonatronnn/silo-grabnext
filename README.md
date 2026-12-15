@@ -26,7 +26,7 @@ https://raw.githubusercontent.com/jonatronnn/silo-plugin-grabnext/main/index.jso
 Then:
 
 1. Open **GrabNext** settings and fill them in, leaving **Enable** off.
-2. Save, open **GrabNext status → Test connections**. Everything should show **Connected**.
+2. Press **Check Connection** on the settings page. It tests the values on screen, before you save, against Silo and each Sonarr. Older Silo builds without that button can use **GrabNext status → Test connections** instead.
 3. Enable, save, and watch a finale past the threshold. Check the status page and Sonarr **Activity**.
 
 ## Settings
@@ -43,6 +43,14 @@ Then:
 | Include / exclude Sonarr tags | Tag labels. Empty include = all series. Exclusions win. |
 
 Lists accept commas or one entry per line; matching ignores case.
+
+## When GrabNext checks
+
+GrabNext listens for Silo's playback events:
+
+- `session.stopped`: the event carries the finished episode, how long was watched and whether Silo counted it as completed, so GrabNext checks that episode directly. A completed episode counts as 100% watched, even if it was resumed part-way through.
+- `session.started`, `session.paused`, `session.resumed`: GrabNext reads Silo's live sessions and checks each playing episode's position.
+- `playback_sessions_changed`, `sessions.replaced`: the names older Silo builds sent before the event catalog. Kept so those builds still work; current builds ignore them.
 
 ## What happens on a trigger
 
@@ -66,7 +74,7 @@ Notes:
 
 ## Build and test
 
-Requires Go 1.26+ and Python 3. Uses `github.com/Silo-Server/silo-plugin-sdk v0.28.0`.
+Requires Go 1.26+ and Python 3. Uses `github.com/Silo-Server/silo-plugin-sdk v0.40.0`.
 
 ```sh
 go mod tidy        # first time, to refresh go.sum

@@ -63,6 +63,15 @@ func TestBuiltPluginHandshakeAndPlaybackEvent(t *testing.T) {
 	if err = manifestsdk.ValidateCatalogPresentation(&manifest, "https://github.com/jonatronnn/silo-plugin-grabnext"); err != nil {
 		t.Fatal(err)
 	}
+	// The two pre-catalog names stay for older Silo hosts; current hosts ignore them.
+	for _, problem := range manifestsdk.SubscriptionProblems(&manifest) {
+		if !strings.Contains(problem, `"playback_sessions_changed" is not`) && !strings.Contains(problem, `"sessions.replaced" is not`) {
+			t.Error(problem)
+		}
+	}
+	if !manifest.GetMetadata().GetFields()["configuration_check"].GetBoolValue() {
+		t.Error("manifest must declare configuration_check for Silo's Check Connection button")
+	}
 	data, _ := os.ReadFile(binary)
 	sum := sha256.Sum256(data)
 	if manifest.Checksum != hex.EncodeToString(sum[:]) {

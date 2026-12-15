@@ -15,5 +15,6 @@ var manifestJSON []byte
 func main() {
 	s := grabnext.NewServer(nil)
 	runtime.ServeManifestWithOptions(manifestJSON, version,
-		runtime.CapabilityServers{EventConsumer: s, HttpRoutes: s}, runtime.WithConfigure(s.Configure))
+		runtime.CapabilityServers{EventConsumer: s, HttpRoutes: s}, runtime.WithConfigure(s.Configure),
+		runtime.WithConfigurationChecks(s))
 }
