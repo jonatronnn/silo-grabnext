@@ -1,0 +1,254 @@
+{
+  "plugins": [
+    {
+      "manifest": {
+        "plugin_id": "community.requests.grabnext",
+        "version": "0.1.0",
+        "silo_api_version": "v1",
+        "supported_platforms": [
+          {
+            "os": "linux",
+            "arch": "amd64"
+          },
+          {
+            "os": "linux",
+            "arch": "arm64"
+          },
+          {
+            "os": "darwin",
+            "arch": "arm64"
+          }
+        ],
+        "capabilities": [
+          {
+            "type": "event_consumer.v1",
+            "id": "season_pack",
+            "display_name": "GrabNext",
+            "description": "Request the next season from Sonarr when a season's final episodes are watched in Silo.",
+            "subscriptions": [
+              "session.started",
+              "session.paused",
+              "session.resumed",
+              "session.stopped",
+              "playback_sessions_changed",
+              "sessions.replaced"
+            ]
+          },
+          {
+            "type": "http_routes.v1",
+            "id": "season_pack_status",
+            "display_name": "GrabNext status",
+            "description": "Administrator status and read-only connection checks."
+          }
+        ],
+        "global_config_schema": [
+          {
+            "key": "season_pack",
+            "title": "Season pack settings",
+            "description": "Silo session access, Sonarr instances, the season-end trigger and filters.",
+            "json_schema": "{\"type\":\"object\",\"properties\":{\"enabled\":{\"type\":\"boolean\",\"default\":false},\"silo_api_key\":{\"type\":\"string\",\"minLength\":1},\"sonarr_url\":{\"type\":\"string\",\"minLength\":1},\"sonarr_api_key\":{\"type\":\"string\",\"minLength\":1},\"sonarr_4k_url\":{\"type\":\"string\"},\"sonarr_4k_api_key\":{\"type\":\"string\"},\"trigger_episodes\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":10,\"default\":1},\"min_watched_percent\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":100,\"default\":90},\"search_airing_seasons\":{\"type\":\"boolean\",\"default\":false},\"include_users\":{\"type\":\"string\",\"default\":\"\"},\"exclude_users\":{\"type\":\"string\",\"default\":\"\"},\"include_tags\":{\"type\":\"string\",\"default\":\"\"},\"exclude_tags\":{\"type\":\"string\",\"default\":\"\"}},\"required\":[\"silo_api_key\",\"sonarr_url\",\"sonarr_api_key\"],\"additionalProperties\":false}",
+            "required": true,
+            "admin_form": {
+              "fields": [
+                {
+                  "key": "enabled",
+                  "label": "Enable GrabNext",
+                  "description": "Turn on after saving settings and testing connections.",
+                  "control": 5,
+                  "default_value": false
+                },
+                {
+                  "key": "silo_api_key",
+                  "label": "Silo admin API key",
+                  "description": "An administrator API key permitted to read active sessions.",
+                  "control": 3,
+                  "required": true,
+                  "secret": true
+                },
+                {
+                  "key": "sonarr_url",
+                  "label": "Sonarr URL",
+                  "description": "Standard Sonarr base URL, e.g. http://sonarr:8989. Include a reverse proxy base path if used.",
+                  "control": 1,
+                  "required": true
+                },
+                {
+                  "key": "sonarr_api_key",
+                  "label": "Sonarr API key",
+                  "description": "Sonarr Settings \u003e General \u003e Security \u003e API Key.",
+                  "control": 3,
+                  "required": true,
+                  "secret": true
+                },
+                {
+                  "key": "sonarr_4k_url",
+                  "label": "4K Sonarr URL (optional)",
+                  "description": "A second Sonarr instance. Both instances are used wherever they contain the series.",
+                  "control": 1
+                },
+                {
+                  "key": "sonarr_4k_api_key",
+                  "label": "4K Sonarr API key (optional)",
+                  "description": "Required when the second Sonarr URL is set.",
+                  "control": 3,
+                  "secret": true
+                },
+                {
+                  "key": "trigger_episodes",
+                  "label": "Trigger on the last X episodes",
+                  "description": "1 = only the season finale triggers. 2 = the penultimate episode or the finale. Counts the episodes Sonarr knows about in the playing season.",
+                  "control": 4,
+                  "default_value": 1,
+                  "validation": {
+                    "has_min": true,
+                    "min": 1,
+                    "has_max": true,
+                    "max": 10
+                  }
+                },
+                {
+                  "key": "min_watched_percent",
+                  "label": "Watched progress to trigger (%)",
+                  "description": "The triggering episode must reach this playback position before the next season is requested. Default 90. 0 triggers as soon as it starts. Unknown duration waits when this is above 0.",
+                  "control": 4,
+                  "default_value": 90,
+                  "validation": {
+                    "has_min": true,
+                    "has_max": true,
+                    "max": 100
+                  }
+                },
+                {
+                  "key": "search_airing_seasons",
+                  "label": "Search episodes of a season still airing",
+                  "description": "Off (default): if the next season has not finished airing, it is only monitored and Sonarr grabs episodes from RSS as they release. On: also search for the episodes that have already aired.",
+                  "control": 5,
+                  "default_value": false
+                },
+                {
+                  "key": "include_users",
+                  "label": "Include users / profiles",
+                  "description": "Optional account IDs, usernames, profile IDs, or profile names. Commas or newlines. Empty allows all. Names match without case sensitivity.",
+                  "control": 2,
+                  "multiline": true,
+                  "default_value": "",
+                  "rows": 3
+                },
+                {
+                  "key": "exclude_users",
+                  "label": "Exclude users / profiles",
+                  "description": "Account or profile IDs/names to skip. Exclusions override inclusions.",
+                  "control": 2,
+                  "multiline": true,
+                  "default_value": "",
+                  "rows": 3
+                },
+                {
+                  "key": "include_tags",
+                  "label": "Include Sonarr tags",
+                  "description": "Optional tag labels; a series must have at least one. Evaluated separately in each Sonarr. Empty allows all series.",
+                  "control": 2,
+                  "multiline": true,
+                  "default_value": "",
+                  "rows": 3
+                },
+                {
+                  "key": "exclude_tags",
+                  "label": "Exclude Sonarr tags",
+                  "description": "Series with any matching tag label are skipped. Exclusions override inclusions.",
+                  "control": 2,
+                  "multiline": true,
+                  "default_value": "",
+                  "rows": 3
+                }
+              ],
+              "sections": [
+                {
+                  "key": "silo",
+                  "title": "Silo",
+                  "field_keys": [
+                    "enabled",
+                    "silo_api_key"
+                  ]
+                },
+                {
+                  "key": "sonarr",
+                  "title": "Sonarr",
+                  "field_keys": [
+                    "sonarr_url",
+                    "sonarr_api_key",
+                    "sonarr_4k_url",
+                    "sonarr_4k_api_key"
+                  ]
+                },
+                {
+                  "key": "rules",
+                  "title": "Season pack rules",
+                  "field_keys": [
+                    "trigger_episodes",
+                    "min_watched_percent",
+                    "search_airing_seasons",
+                    "include_users",
+                    "exclude_users",
+                    "include_tags",
+                    "exclude_tags"
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "http_routes": [
+          {
+            "id": "status",
+            "method": "GET",
+            "path": "/status",
+            "access": "admin",
+            "navigable": true,
+            "navigation_label": "GrabNext status",
+            "navigation_kind": "admin"
+          },
+          {
+            "id": "check",
+            "method": "GET",
+            "path": "/check",
+            "access": "admin"
+          }
+        ],
+        "metadata": {
+          "configuration_check": true
+        },
+        "category": "Requests",
+        "presentation": {
+          "display_name": "GrabNext",
+          "summary": "Request the next season's pack from Sonarr when you finish a season in Silo.",
+          "description_markdown": "Receives Silo session-change events and reads active episodes through Silo's v2 admin sessions API. When a viewer reaches the configured progress (default 90%) on one of the last X episodes of a season (default: the finale), the plugin monitors the next season in Sonarr and, if that season has finished airing, requests a Sonarr SeasonSearch, which prefers season packs. A season that is still airing is monitored so Sonarr picks episodes up from RSS, with an option to also search its aired episodes. Works with one or two Sonarr instances, account/profile filters and Sonarr tag filters. Series must already exist in Sonarr. Seasons already available, queued, or searched in the last 6 hours are skipped. Sends requests only to its own Silo server and your configured Sonarr endpoints; no telemetry.",
+          "setup_markdown": "1. Enter a Silo API key owned by an administrator with scopes left empty (unrestricted).\n2. Enter the Sonarr URL and API key; optionally add a 4K Sonarr.\n3. Choose how many episodes from the end of a season trigger (1 = finale only), the watched percentage, and any user/tag filters. Save.\n4. Open GrabNext status and test connections.\n5. Enable the plugin, save, and watch a finale past the threshold. Review the status page and Sonarr Activity.",
+          "homepage_url": "https://github.com/jonatronnn/silo-plugin-grabnext",
+          "source_url": "https://github.com/jonatronnn/silo-plugin-grabnext",
+          "support_url": "https://github.com/jonatronnn/silo-plugin-grabnext/issues",
+          "changelog_url": "https://github.com/jonatronnn/silo-plugin-grabnext/releases",
+          "publisher_name": "jonatronnn",
+          "publisher_url": "https://github.com/jonatronnn",
+          "license_spdx": "MIT"
+        }
+      },
+      "repo_url": "https://github.com/jonatronnn/silo-plugin-grabnext",
+      "checksums_url": "https://github.com/jonatronnn/silo-plugin-grabnext/releases/download/v0.1.0/checksums.txt",
+      "binaries": {
+        "darwin/arm64": {
+          "url": "https://github.com/jonatronnn/silo-plugin-grabnext/releases/download/v0.1.0/plugin-darwin-arm64",
+          "checksum": "a8e9fa46799aed2e0084880dde1e9fa02232b8262a5981f593f3fb1896e128a7"
+        },
+        "linux/amd64": {
+          "url": "https://github.com/jonatronnn/silo-plugin-grabnext/releases/download/v0.1.0/plugin-linux-amd64",
+          "checksum": "1cbba4efcf60106f7bd8e00d15c32fe040ab5dd4e2411ec5148e60f3d6e48be6"
+        },
+        "linux/arm64": {
+          "url": "https://github.com/jonatronnn/silo-plugin-grabnext/releases/download/v0.1.0/plugin-linux-arm64",
+          "checksum": "d486472c552698fac84fe74b5099e215392156d203cdd76d8445858dc40e70c0"
+        }
+      }
+    }
+  ]
+}
