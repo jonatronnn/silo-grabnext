@@ -86,6 +86,8 @@ python3 scripts/check_release.py
 
 `scripts/build.py` writes static binaries and uploadable ZIPs for linux/amd64, linux/arm64 and darwin/arm64 to `dist/`. Pushing a tag matching `manifest.json`'s version (e.g. `v0.1.0`) runs CI, publishes a GitHub release and updates the root `index.json` so the repository URL above works.
 
+To release without pushing a tag, open **Actions → Create release → Run workflow** on `main` and enter the version from `manifest.json`. It runs the same tests and build, creates the `v<version>` tag and the release, and updates `index.json`.
+
 ## License
 
 MIT. Original Prefetch plugin © CManson38.
