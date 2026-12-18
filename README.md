@@ -18,7 +18,7 @@ You need a Silo server with plugin support and a working Sonarr with indexers an
 **From the plugin repository** (after the first tagged release): in Silo open **Administration → Plugins → Repositories → Add repository** and use
 
 ```text
-https://raw.githubusercontent.com/jonatronnn/silo-plugin-grabnext/main/index.json
+https://raw.githubusercontent.com/jonatronnn/silo-grabnext/main/index.json
 ```
 
 **From a ZIP:** download `grabnext-<version>-linux-amd64.zip` (or the arm64 / darwin build matching the machine running Silo) from Releases, then **Administration → Plugins → Install from a file**. Upload the ZIP as-is.

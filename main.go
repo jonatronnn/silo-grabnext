@@ -4,7 +4,7 @@ import (
 	_ "embed"
 
 	"github.com/Silo-Server/silo-plugin-sdk/pkg/pluginsdk/runtime"
-	"github.com/jonatronnn/silo-plugin-grabnext/grabnext"
+	"github.com/jonatronnn/silo-grabnext/grabnext"
 )
 
 var version string

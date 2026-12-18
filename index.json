@@ -224,28 +224,28 @@
           "summary": "Request the next season's pack from Sonarr when you finish a season in Silo.",
           "description_markdown": "Receives Silo session-change events and reads active episodes through Silo's v2 admin sessions API. When a viewer reaches the configured progress (default 90%) on one of the last X episodes of a season (default: the finale), the plugin monitors the next season in Sonarr and, if that season has finished airing, requests a Sonarr SeasonSearch, which prefers season packs. A season that is still airing is monitored so Sonarr picks episodes up from RSS, with an option to also search its aired episodes. Works with one or two Sonarr instances, account/profile filters and Sonarr tag filters. Series must already exist in Sonarr. Seasons already available, queued, or searched in the last 6 hours are skipped. Sends requests only to its own Silo server and your configured Sonarr endpoints; no telemetry.",
           "setup_markdown": "1. Enter a Silo API key owned by an administrator with scopes left empty (unrestricted).\n2. Enter the Sonarr URL and API key; optionally add a 4K Sonarr.\n3. Choose how many episodes from the end of a season trigger (1 = finale only), the watched percentage, and any user/tag filters. Save.\n4. Open GrabNext status and test connections.\n5. Enable the plugin, save, and watch a finale past the threshold. Review the status page and Sonarr Activity.",
-          "homepage_url": "https://github.com/jonatronnn/silo-plugin-grabnext",
-          "source_url": "https://github.com/jonatronnn/silo-plugin-grabnext",
-          "support_url": "https://github.com/jonatronnn/silo-plugin-grabnext/issues",
-          "changelog_url": "https://github.com/jonatronnn/silo-plugin-grabnext/releases",
+          "homepage_url": "https://github.com/jonatronnn/silo-grabnext",
+          "source_url": "https://github.com/jonatronnn/silo-grabnext",
+          "support_url": "https://github.com/jonatronnn/silo-grabnext/issues",
+          "changelog_url": "https://github.com/jonatronnn/silo-grabnext/releases",
           "publisher_name": "jonatronnn",
           "publisher_url": "https://github.com/jonatronnn",
           "license_spdx": "MIT"
         }
       },
-      "repo_url": "https://github.com/jonatronnn/silo-plugin-grabnext",
-      "checksums_url": "https://github.com/jonatronnn/silo-plugin-grabnext/releases/download/v0.1.0/checksums.txt",
+      "repo_url": "https://github.com/jonatronnn/silo-grabnext",
+      "checksums_url": "https://github.com/jonatronnn/silo-grabnext/releases/download/v0.1.0/checksums.txt",
       "binaries": {
         "darwin/arm64": {
-          "url": "https://github.com/jonatronnn/silo-plugin-grabnext/releases/download/v0.1.0/plugin-darwin-arm64",
+          "url": "https://github.com/jonatronnn/silo-grabnext/releases/download/v0.1.0/plugin-darwin-arm64",
           "checksum": "a8e9fa46799aed2e0084880dde1e9fa02232b8262a5981f593f3fb1896e128a7"
         },
         "linux/amd64": {
-          "url": "https://github.com/jonatronnn/silo-plugin-grabnext/releases/download/v0.1.0/plugin-linux-amd64",
+          "url": "https://github.com/jonatronnn/silo-grabnext/releases/download/v0.1.0/plugin-linux-amd64",
           "checksum": "1cbba4efcf60106f7bd8e00d15c32fe040ab5dd4e2411ec5148e60f3d6e48be6"
         },
         "linux/arm64": {
-          "url": "https://github.com/jonatronnn/silo-plugin-grabnext/releases/download/v0.1.0/plugin-linux-arm64",
+          "url": "https://github.com/jonatronnn/silo-grabnext/releases/download/v0.1.0/plugin-linux-arm64",
           "checksum": "d486472c552698fac84fe74b5099e215392156d203cdd76d8445858dc40e70c0"
         }
       }
