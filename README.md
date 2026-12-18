@@ -1,6 +1,6 @@
 # GrabNext for Silo
 
-When someone in Silo finishes a season, ask Sonarr for the next one — as a season pack.
+When a Silo user finishes a season, trigger Sonarr to monitor and search for the next season — as a season pack or individual episodes.
 
 The plugin watches Silo playback sessions. When a viewer reaches a set progress (default **90%**) on one of the **last X episodes** of a season (default **1**, the finale), it:
 

@@ -228,7 +228,7 @@
   "category": "Requests",
   "presentation": {
     "display_name": "GrabNext",
-    "summary": "Request the next season's pack from Sonarr when you finish a season in Silo.",
+    "summary": "When a Silo user finishes a season, trigger Sonarr to monitor and search for the next season — as a season pack or individual episodes.",
     "description_markdown": "Receives Silo session-change events and reads active episodes through Silo's v2 admin sessions API. When a viewer reaches the configured progress (default 90%) on one of the last X episodes of a season (default: the finale), the plugin monitors the next season in Sonarr and, if that season has finished airing, requests a Sonarr SeasonSearch, which prefers season packs. A season that is still airing is monitored so Sonarr picks episodes up from RSS, with an option to also search its aired episodes. Works with one or two Sonarr instances, account/profile filters and Sonarr tag filters. Series must already exist in Sonarr. Seasons already available, queued, or searched in the last 6 hours are skipped. Sends requests only to its own Silo server and your configured Sonarr endpoints; no telemetry.",
     "setup_markdown": "1. Enter a Silo API key owned by an administrator with scopes left empty (unrestricted).\n2. Enter the Sonarr URL and API key; optionally add a 4K Sonarr.\n3. Choose how many episodes from the end of a season trigger (1 = finale only), the watched percentage, and any user/tag filters. Save.\n4. Open GrabNext status and test connections.\n5. Enable the plugin, save, and watch a finale past the threshold. Review the status page and Sonarr Activity.",
     "homepage_url": "https://github.com/jonatronnn/silo-plugin-grabnext",
