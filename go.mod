@@ -1,4 +1,4 @@
-module github.com/jonatronnn/silo-plugin-grabnext
+module github.com/jonatronnn/silo-grabnext
 
 go 1.26.0
 

@@ -60,7 +60,7 @@ func TestBuiltPluginHandshakeAndPlaybackEvent(t *testing.T) {
 	if err = manifestsdk.Validate(&manifest); err != nil {
 		t.Fatal(err)
 	}
-	if err = manifestsdk.ValidateCatalogPresentation(&manifest, "https://github.com/jonatronnn/silo-plugin-grabnext"); err != nil {
+	if err = manifestsdk.ValidateCatalogPresentation(&manifest, "https://github.com/jonatronnn/silo-grabnext"); err != nil {
 		t.Fatal(err)
 	}
 	// The two pre-catalog names stay for older Silo hosts; current hosts ignore them.
