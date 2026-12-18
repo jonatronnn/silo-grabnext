@@ -15,7 +15,15 @@ Adapted from [CManson38's Prefetch plugin](https://github.com/CManson38/silo-plu
 
 You need a Silo server with plugin support and a working Sonarr with indexers and a download client. The series must already exist in Sonarr.
 
-**From the plugin repository** (after the first tagged release): in Silo open **Administration → Plugins → Repositories → Add repository** and use
+**From my plugin catalog** (recommended): in Silo open **Administration → Plugins → Repositories → Add repository** and use
+
+```text
+https://raw.githubusercontent.com/jonatronnn/silo-plugins/main/catalog.json
+```
+
+This adds GrabNext and my other Silo plugins ([silo-plugins](https://github.com/jonatronnn/silo-plugins)), and Silo offers new releases as updates.
+
+**From this repository only:** add this URL the same way instead:
 
 ```text
 https://raw.githubusercontent.com/jonatronnn/silo-grabnext/main/index.json
