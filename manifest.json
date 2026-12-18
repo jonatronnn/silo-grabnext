@@ -48,7 +48,7 @@
       "title": "Season pack settings",
       "description": "Silo session access, Sonarr instances, the season-end trigger and filters.",
       "required": true,
-      "json_schema": "{\"type\":\"object\",\"properties\":{\"enabled\":{\"type\":\"boolean\",\"default\":false},\"silo_api_key\":{\"type\":\"string\",\"minLength\":1},\"sonarr_url\":{\"type\":\"string\",\"minLength\":1},\"sonarr_api_key\":{\"type\":\"string\",\"minLength\":1},\"sonarr_4k_url\":{\"type\":\"string\"},\"sonarr_4k_api_key\":{\"type\":\"string\"},\"trigger_episodes\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":10,\"default\":1},\"min_watched_percent\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":100,\"default\":90},\"search_airing_seasons\":{\"type\":\"boolean\",\"default\":false},\"include_users\":{\"type\":\"string\",\"default\":\"\"},\"exclude_users\":{\"type\":\"string\",\"default\":\"\"},\"include_tags\":{\"type\":\"string\",\"default\":\"\"},\"exclude_tags\":{\"type\":\"string\",\"default\":\"\"}},\"required\":[\"silo_api_key\",\"sonarr_url\",\"sonarr_api_key\"],\"additionalProperties\":false}",
+      "json_schema": "{\"type\":\"object\",\"properties\":{\"enabled\":{\"type\":\"boolean\",\"default\":false},\"silo_api_key\":{\"type\":\"string\",\"minLength\":1},\"sonarr_url\":{\"type\":\"string\",\"minLength\":1},\"sonarr_api_key\":{\"type\":\"string\",\"minLength\":1},\"sonarr_4k_url\":{\"type\":\"string\"},\"sonarr_4k_api_key\":{\"type\":\"string\"},\"trigger_episodes\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":10,\"default\":1},\"min_watched_percent\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":100,\"default\":90},\"search_airing_seasons\":{\"type\":\"boolean\",\"default\":false},\"prefer_single_episodes\":{\"type\":\"boolean\",\"default\":false},\"include_users\":{\"type\":\"string\",\"default\":\"\"},\"exclude_users\":{\"type\":\"string\",\"default\":\"\"},\"include_tags\":{\"type\":\"string\",\"default\":\"\"},\"exclude_tags\":{\"type\":\"string\",\"default\":\"\"}},\"required\":[\"silo_api_key\",\"sonarr_url\",\"sonarr_api_key\"],\"additionalProperties\":false}",
       "admin_form": {
         "fields": [
           {
@@ -128,6 +128,13 @@
             "default_value": false
           },
           {
+            "key": "prefer_single_episodes",
+            "label": "Grab single episodes instead of a season pack",
+            "description": "Off (default): a next season that has finished airing gets a season pack search. On: search for each missing episode on its own instead.",
+            "control": "ADMIN_FORM_CONTROL_SWITCH",
+            "default_value": false
+          },
+          {
             "key": "include_users",
             "label": "Include users / profiles",
             "description": "Optional account IDs, usernames, profile IDs, or profile names. Commas or newlines. Empty allows all. Names match without case sensitivity.",
@@ -190,6 +197,7 @@
               "trigger_episodes",
               "min_watched_percent",
               "search_airing_seasons",
+              "prefer_single_episodes",
               "include_users",
               "exclude_users",
               "include_tags",

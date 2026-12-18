@@ -114,7 +114,8 @@ func (s Sonarr) tagFiltered(ctx context.Context, found *series, cfg Config) (boo
 
 // SeasonPack runs when a session is playing one of the last episodes of a
 // season. It monitors the next season and, once that season has fully aired,
-// asks Sonarr for a SeasonSearch, which prefers season packs.
+// asks Sonarr for a SeasonSearch, which prefers season packs, or an
+// EpisodeSearch of its missing episodes when single episodes are preferred.
 func (s Sonarr) SeasonPack(ctx context.Context, session Session, cfg Config, now time.Time, recent map[string]time.Time) (Result, error) {
 	season, number := *session.SeasonNumber, *session.EpisodeNumber
 	r := Result{Instance: s.Name, Series: session.SeriesName, Playing: fmt.Sprintf("S%02dE%02d", season, number)}
@@ -226,6 +227,12 @@ func (s Sonarr) SeasonPack(ctx context.Context, session Session, cfg Config, now
 	}
 
 	switch {
+	case fullyAired && cfg.PreferEpisodes:
+		if err := s.call(ctx, "POST", "command", map[string]any{"name": "EpisodeSearch", "episodeIds": aired}, nil); err != nil {
+			return r, err
+		}
+		r.Searched = aired
+		r.Reason = fmt.Sprintf("season %d monitored and single-episode search submitted", next)
 	case fullyAired:
 		if err := s.call(ctx, "POST", "command", map[string]any{"name": "SeasonSearch", "seriesId": found.ID, "seasonNumber": next}, nil); err != nil {
 			return r, err

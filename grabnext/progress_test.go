@@ -63,7 +63,7 @@ func TestNothingHappensUntilThreshold(t *testing.T) {
 
 func TestDefaults(t *testing.T) {
 	cfg, err := DecodeConfig([]byte(`{"silo_api_key":"key","sonarr_url":"http://sonarr","sonarr_api_key":"key"}`))
-	if err != nil || cfg.MinWatchedPercent != 90 || cfg.TriggerEpisodes != 1 || cfg.SearchAiring {
+	if err != nil || cfg.MinWatchedPercent != 90 || cfg.TriggerEpisodes != 1 || cfg.SearchAiring || cfg.PreferEpisodes {
 		t.Fatalf("defaults: %+v %v", cfg, err)
 	}
 	explicit, err := DecodeConfig([]byte(`{"min_watched_percent":0,"trigger_episodes":2}`))
