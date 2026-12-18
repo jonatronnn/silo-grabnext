@@ -3,7 +3,7 @@
     {
       "manifest": {
         "plugin_id": "community.requests.grabnext",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "silo_api_version": "v1",
         "supported_platforms": [
           {
@@ -46,7 +46,7 @@
             "key": "season_pack",
             "title": "Season pack settings",
             "description": "Silo session access, Sonarr instances, the season-end trigger and filters.",
-            "json_schema": "{\"type\":\"object\",\"properties\":{\"enabled\":{\"type\":\"boolean\",\"default\":false},\"silo_api_key\":{\"type\":\"string\",\"minLength\":1},\"sonarr_url\":{\"type\":\"string\",\"minLength\":1},\"sonarr_api_key\":{\"type\":\"string\",\"minLength\":1},\"sonarr_4k_url\":{\"type\":\"string\"},\"sonarr_4k_api_key\":{\"type\":\"string\"},\"trigger_episodes\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":10,\"default\":1},\"min_watched_percent\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":100,\"default\":90},\"search_airing_seasons\":{\"type\":\"boolean\",\"default\":false},\"include_users\":{\"type\":\"string\",\"default\":\"\"},\"exclude_users\":{\"type\":\"string\",\"default\":\"\"},\"include_tags\":{\"type\":\"string\",\"default\":\"\"},\"exclude_tags\":{\"type\":\"string\",\"default\":\"\"}},\"required\":[\"silo_api_key\",\"sonarr_url\",\"sonarr_api_key\"],\"additionalProperties\":false}",
+            "json_schema": "{\"type\":\"object\",\"properties\":{\"enabled\":{\"type\":\"boolean\",\"default\":false},\"silo_api_key\":{\"type\":\"string\",\"minLength\":1},\"sonarr_url\":{\"type\":\"string\",\"minLength\":1},\"sonarr_api_key\":{\"type\":\"string\",\"minLength\":1},\"sonarr_4k_url\":{\"type\":\"string\"},\"sonarr_4k_api_key\":{\"type\":\"string\"},\"trigger_episodes\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":10,\"default\":1},\"min_watched_percent\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":100,\"default\":90},\"search_airing_seasons\":{\"type\":\"boolean\",\"default\":false},\"prefer_single_episodes\":{\"type\":\"boolean\",\"default\":false},\"include_users\":{\"type\":\"string\",\"default\":\"\"},\"exclude_users\":{\"type\":\"string\",\"default\":\"\"},\"include_tags\":{\"type\":\"string\",\"default\":\"\"},\"exclude_tags\":{\"type\":\"string\",\"default\":\"\"}},\"required\":[\"silo_api_key\",\"sonarr_url\",\"sonarr_api_key\"],\"additionalProperties\":false}",
             "required": true,
             "admin_form": {
               "fields": [
@@ -126,6 +126,13 @@
                   "default_value": false
                 },
                 {
+                  "key": "prefer_single_episodes",
+                  "label": "Grab single episodes instead of a season pack",
+                  "description": "Off (default): a next season that has finished airing gets a season pack search. On: search for each missing episode on its own instead.",
+                  "control": 5,
+                  "default_value": false
+                },
+                {
                   "key": "include_users",
                   "label": "Include users / profiles",
                   "description": "Optional account IDs, usernames, profile IDs, or profile names. Commas or newlines. Empty allows all. Names match without case sensitivity.",
@@ -188,6 +195,7 @@
                     "trigger_episodes",
                     "min_watched_percent",
                     "search_airing_seasons",
+                    "prefer_single_episodes",
                     "include_users",
                     "exclude_users",
                     "include_tags",
@@ -221,7 +229,7 @@
         "category": "Requests",
         "presentation": {
           "display_name": "GrabNext",
-          "summary": "Request the next season's pack from Sonarr when you finish a season in Silo.",
+          "summary": "When a Silo user finishes a season, trigger Sonarr to monitor and search for the next season — as a season pack or individual episodes.",
           "description_markdown": "Receives Silo session-change events and reads active episodes through Silo's v2 admin sessions API. When a viewer reaches the configured progress (default 90%) on one of the last X episodes of a season (default: the finale), the plugin monitors the next season in Sonarr and, if that season has finished airing, requests a Sonarr SeasonSearch, which prefers season packs. A season that is still airing is monitored so Sonarr picks episodes up from RSS, with an option to also search its aired episodes. Works with one or two Sonarr instances, account/profile filters and Sonarr tag filters. Series must already exist in Sonarr. Seasons already available, queued, or searched in the last 6 hours are skipped. Sends requests only to its own Silo server and your configured Sonarr endpoints; no telemetry.",
           "setup_markdown": "1. Enter a Silo API key owned by an administrator with scopes left empty (unrestricted).\n2. Enter the Sonarr URL and API key; optionally add a 4K Sonarr.\n3. Choose how many episodes from the end of a season trigger (1 = finale only), the watched percentage, and any user/tag filters. Save.\n4. Open GrabNext status and test connections.\n5. Enable the plugin, save, and watch a finale past the threshold. Review the status page and Sonarr Activity.",
           "homepage_url": "https://github.com/jonatronnn/silo-grabnext",
@@ -234,19 +242,19 @@
         }
       },
       "repo_url": "https://github.com/jonatronnn/silo-grabnext",
-      "checksums_url": "https://github.com/jonatronnn/silo-grabnext/releases/download/v0.1.0/checksums.txt",
+      "checksums_url": "https://github.com/jonatronnn/silo-grabnext/releases/download/v0.2.0/checksums.txt",
       "binaries": {
         "darwin/arm64": {
-          "url": "https://github.com/jonatronnn/silo-grabnext/releases/download/v0.1.0/plugin-darwin-arm64",
-          "checksum": "a8e9fa46799aed2e0084880dde1e9fa02232b8262a5981f593f3fb1896e128a7"
+          "url": "https://github.com/jonatronnn/silo-grabnext/releases/download/v0.2.0/plugin-darwin-arm64",
+          "checksum": "5013b0dd774daa5f8409adeaaa054b57206a986fd874dd6b42614e198a056a59"
         },
         "linux/amd64": {
-          "url": "https://github.com/jonatronnn/silo-grabnext/releases/download/v0.1.0/plugin-linux-amd64",
-          "checksum": "1cbba4efcf60106f7bd8e00d15c32fe040ab5dd4e2411ec5148e60f3d6e48be6"
+          "url": "https://github.com/jonatronnn/silo-grabnext/releases/download/v0.2.0/plugin-linux-amd64",
+          "checksum": "6e7b9d48b21aa2a961d2051a5d8004560b84656b775d65b99097b874b9fff377"
         },
         "linux/arm64": {
-          "url": "https://github.com/jonatronnn/silo-grabnext/releases/download/v0.1.0/plugin-linux-arm64",
-          "checksum": "d486472c552698fac84fe74b5099e215392156d203cdd76d8445858dc40e70c0"
+          "url": "https://github.com/jonatronnn/silo-grabnext/releases/download/v0.2.0/plugin-linux-arm64",
+          "checksum": "efaf8b71a4db7f81111067b994099ee29e6ff1661d07023218c68f12e2ef4ee8"
         }
       }
     }
