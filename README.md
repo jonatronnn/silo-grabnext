@@ -1,6 +1,6 @@
 # GrabNext for Silo
 
-When someone in Silo finishes a season, ask Sonarr for the next one — as a season pack.
+When a Silo user finishes a season, trigger Sonarr to monitor and search for the next season — as a season pack or individual episodes.
 
 The plugin watches Silo playback sessions. When a viewer reaches a set progress (default **90%**) on one of the **last X episodes** of a season (default **1**, the finale), it:
 
@@ -39,6 +39,7 @@ Then:
 | Trigger on the last X episodes | 1–10, default 1. `1` = finale only. `2` = penultimate or finale. Counts the episodes Sonarr knows in the playing season. |
 | Watched progress to trigger (%) | 0–100, default 90. The triggering episode must reach this position. `0` triggers on start. |
 | Search episodes of a season still airing | Off by default. Off: an airing next season is only monitored. On: also run an episode search for its aired, missing episodes. |
+| Grab single episodes instead of a season pack | Off by default. Off: a next season that has finished airing gets a `SeasonSearch`. On: an `EpisodeSearch` for each of its missing episodes instead. |
 | Include / exclude users | Account ID, username, profile ID or profile name. Empty include = everyone. Exclusions win. |
 | Include / exclude Sonarr tags | Tag labels. Empty include = all series. Exclusions win. |
 
@@ -62,7 +63,7 @@ For each eligible session and each Sonarr instance:
 4. Pick the next regular season Sonarr has episodes for (specials are never chosen). If none, or all of it is already on disk, stop.
 5. Monitor the series and that season, and monitor each of its missing episodes. Every other series setting and every other season's monitoring flag is left as it was.
 6. Skip the search if any of those episodes is already in Sonarr's queue or this season was searched in the last 6 hours.
-7. If every episode of the season has aired: `SeasonSearch`. Otherwise monitor only, or `EpisodeSearch` the aired ones if that option is on.
+7. If every episode of the season has aired: `SeasonSearch`, or `EpisodeSearch` its missing episodes if single episodes are preferred. Otherwise monitor only, or `EpisodeSearch` the aired ones if that option is on.
 
 Example: with the defaults, finishing 90% of *Example* S01E08 (the finale) with S02 fully aired and missing sends Sonarr a season-pack search for S02. With X = 2, reaching 90% on S01E07 does the same.
 

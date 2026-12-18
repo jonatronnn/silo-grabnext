@@ -204,6 +204,20 @@ func TestTriggerWindow(t *testing.T) {
 	}
 }
 
+func TestPreferSingleEpisodes(t *testing.T) {
+	f := newSonarr(t)
+	r, err := f.client().SeasonPack(context.Background(), playing(), Config{TriggerEpisodes: 1, PreferEpisodes: true}, time.Now(), map[string]time.Time{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.SeasonSearch || !reflect.DeepEqual(r.Searched, []int{21, 22}) || !reflect.DeepEqual(f.monitor, [][]int{{21, 22}}) {
+		t.Fatalf("result: %+v", r)
+	}
+	if len(f.commands) != 1 || f.commands[0].Name != "EpisodeSearch" || !reflect.DeepEqual(f.commands[0].EpisodeIDs, []int{21, 22}) {
+		t.Fatalf("commands: %+v", f.commands)
+	}
+}
+
 func TestAiringSeason(t *testing.T) {
 	for _, searchAiring := range []bool{false, true} {
 		f := newSonarr(t)

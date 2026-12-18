@@ -23,6 +23,7 @@ type Config struct {
 	TriggerEpisodes   int    `json:"trigger_episodes"`
 	MinWatchedPercent int    `json:"min_watched_percent"`
 	SearchAiring      bool   `json:"search_airing_seasons"`
+	PreferEpisodes    bool   `json:"prefer_single_episodes"`
 	IncludeUsers      string `json:"include_users"`
 	ExcludeUsers      string `json:"exclude_users"`
 	IncludeTags       string `json:"include_tags"`
